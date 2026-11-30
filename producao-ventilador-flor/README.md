@@ -23,7 +23,7 @@ gflow auth status          # se não estiver logado: gflow auth login --browser 
 
 - Retomar de uma etapa: `.\produzir.ps1 -Etapa 3`. Arquivos que já existem são pulados. Para refazer um, apague o arquivo.
 - Escolher outra variação: copie o arquivo de `_variacoes\<nome>\` por cima de `02_flow_limpas\<nome>.png` ou de `02_frames\<nome>.png`.
-- Trocar o modelo de vídeo: `-ModeloVideo veo-fast` (o padrão é `omni-1.2-flash`, 8 s, 720p).
+- Modelo de vídeo: o padrão é `omni-flash` (Omni 1.1 Flash, 8 s, 720p, ~12 créditos por clipe). Use outro (`-ModeloVideo omni-1.2-flash`, ~24 créditos) só se a direção do projeto pedir expressamente.
 - Fala curta do clipe 3, se o modelo cortar: "Menos de cinquenta reais e frete grátis. Toca no carrinho e garante o seu."
 
 ## Conferências (seção 8 do roteiro)

@@ -5,7 +5,7 @@
 #   .\produzir.ps1 -SemPausa  -> nao pausa (usa sempre a variacao 1)
 param(
     [int]$Etapa = 1,
-    [string]$ModeloVideo = "omni-1.2-flash",   # alternativa: veo-fast / veo-lite
+    [string]$ModeloVideo = "omni-flash",       # Omni 1.1 Flash (padrao). Outros so por pedido expresso: omni-1.2-flash / veo-lite
     [string]$ModeloImagem = "nano-pro",
     [switch]$SemPausa
 )
