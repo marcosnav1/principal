@@ -38,8 +38,13 @@ function Gerar-Imagem([string]$nome, [string]$destDir, [string]$aspect, [string[
     Write-Host "== gerando $nome ($n variacoes) ==" -ForegroundColor Cyan
     & gflow @ga
     if ($LASTEXITCODE -ne 0) { throw "gflow falhou em $nome (exit $LASTEXITCODE)" }
-    $pick = Get-ChildItem $vdir -Filter *.png | Sort-Object LastWriteTime | Select-Object -First 1
-    Copy-Item $pick.FullName $final
+    $pick = Get-ChildItem $vdir -File | Where-Object { $_.Extension -in ".png", ".jpg", ".jpeg", ".webp" } | Sort-Object Name | Select-Object -First 1
+    if (-not $pick) { throw "nenhuma imagem gerada em $vdir" }
+    if ($pick.Extension -eq ".png") { Copy-Item $pick.FullName $final }
+    else {
+        & ffmpeg -hide_banner -loglevel error -y -i $pick.FullName $final
+        if ($LASTEXITCODE -ne 0) { throw "ffmpeg falhou ao converter $($pick.Name)" }
+    }
     Write-Host "  -> $final (variacoes em $vdir)"
 }
 
@@ -47,6 +52,8 @@ function Gerar-Video([string]$nome, [string]$frame, [string]$prompt) {
     $out = Join-Path $CLIPES "$nome.mp4"
     if (Test-Path $out) { Write-Host "pulando $nome (ja existe)"; return }
     Write-Host "== gerando $nome ($ModeloVideo, 8 s, 9:16) ==" -ForegroundColor Cyan
+    # PowerShell 5.1 nao escapa aspas internas ao chamar programas externos
+    if ($PSVersionTable.PSVersion.Major -lt 7) { $prompt = $prompt -replace '"', '\"' }
     $ga = @("video", "i2v", "--initial-frame", $frame, $prompt, "--model", $ModeloVideo, "--aspect", "9:16", "--duration", "8", "--out-file", $out, "--project-name", "VF-01 Ventilador Flor")
     if ($ModeloVideo -like "omni*") { $ga += @("--resolution", "720p") }
     & gflow @ga
@@ -89,7 +96,7 @@ Use the attached woman as the exact same person (face, short curly afro hair in 
     Gerar-Imagem "frame3" $FRAMES "9:16" @($A, $FAN) @"
 Use the attached woman as the exact same person (face, long straight dark hair, black sports top and black leggings) and the attached ceiling fan as the exact product. Vertical 9:16 medium shot in the same simple Brazilian bedroom at night. She stands facing the camera, confident and friendly, the white six-petal ceiling fan with LED light glowing on the ceiling behind her, slightly out of focus but recognizable. Her hand is starting to point down toward the bottom of the frame. Leave the bottom 20% of the image clean and uncluttered for on-screen buttons. Realistic smartphone photo, no text, no logos, no watermark, no UI.
 "@
-    Pausa "Confira $FRAMES: 6 pas de petala, cupula redonda, encaixado direto no bocal, tamanho pequeno. Se vier com 4-5 pas ou haste comprida, apague o frame e rode -Etapa 2 de novo."
+    Pausa "Confira ${FRAMES}: 6 pas de petala, cupula redonda, encaixado direto no bocal, tamanho pequeno. Se vier com 4-5 pas ou haste comprida, apague o frame e rode -Etapa 2 de novo."
 }
 
 # ============================================================ ETAPA 3 - videos (voz nativa)
@@ -118,7 +125,7 @@ She speaks in Brazilian Portuguese, direct, confident salesperson tone, clear di
 
 Audio: her clear voice only, faint fan whoosh. No music. No subtitles, no on-screen text, no price graphics, no logos.
 "@
-    Pausa "Assista $CLIPES: fala completa e sincronizada, 6 pas o tempo todo, sem nevoa/vento. Se o clipe 3 cortou a fala, apague-o, troque a fala pela versao curta (README) e rode -Etapa 3."
+    Pausa "Assista ${CLIPES}: fala completa e sincronizada, 6 pas o tempo todo, sem nevoa/vento. Se o clipe 3 cortou a fala, apague-o, troque a fala pela versao curta (README) e rode -Etapa 3."
 }
 
 # ============================================================ ETAPA 4 - montagem
